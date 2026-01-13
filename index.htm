@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Laporan Kasir</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{
+  font-family: system-ui;
+  background:#ffffff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+.form-box{
+  background:#020617;
+  padding:30px;
+  border-radius:14px;
+  width:320px;
+  box-shadow:0 0 40px rgba(0,0,0,.8);
+}
+.form-box h2{color:white;text-align:center;margin-bottom:20px}
+input{
+  width:90%;
+  padding:12px;
+  border-radius:50px;
+  margin-bottom:12px;
+  background:#020617;
+  color:white;
+  border:1px solid #334155;
+}
+input:focus{outline:none;border-color:#38bdf8}
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:50px;
+  background:#38bdf8;
+  font-weight:600;
+  cursor:pointer;
+}
+button:hover{background:#0ea5e9}
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+</style>
+</head>
+<body>
+
+<div class="form-box">
+  <h2>LAPORAN KASIR</h2>
+  <form id="f">
+    <input type="number" name="Tunai" placeholder="Tunai" required>
+    <input type="number" name="EWallet" placeholder="EWallet" required>
+    <button type="submit">KIRIM</button>
+  </form>
+</div>
+
+<script>
+const tg = Telegram.WebApp;
+tg.expand();
+const u = tg.initDataUnsafe.user;
+
+document.getElementById("f").addEventListener("submit", e=>{
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  data.tg_id = u?.id || "";
+  data.tg_username = u?.username || "";
+  data.tg_name = (u?.first_name||"")+" "+(u?.last_name||"");
+
+  fetch("https://automation.ajomarket.work/webhook/laporkasir",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify(data)
+  }).then(()=>{
+    tg.close();
+  });
+});
+</script>
+
+</body>
+</html>
